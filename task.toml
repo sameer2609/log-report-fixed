@@ -1,0 +1,32 @@
+artifacts = ["/app/report.json"]
+
+[task]
+name = "dynamo/log-report"
+description = "Parse an Apache-style access log into a deterministic JSON summary report."
+
+[metadata]
+category = "data_processing_and_etl"
+subcategory = "text_processing"
+task_objective = ["transform", "generate"]
+artifact_type = ["generated_output_artifact"]
+expert_time_estimate_hours = 0.3
+model_tested = "not_applicable"
+agent_tested = "oracle_and_nop"
+difficulty_explanation = "The implementation task is intentionally simple: parse a small Apache-style access log and emit three deterministic summary values. The assessment difficulty is in repairing the task authoring so the image is reproducible, the solution is not leaked, the instructions are unambiguous, the declared artifact matches the produced artifact, and the verifier grades the real report contents instead of a placeholder file."
+solution_explanation = "Read /app/access.log, ignore blank lines, count non-empty request lines, count distinct client IPs from the first whitespace-delimited token of each request line, extract the request path from the quoted HTTP request, choose the most frequent path, and write /app/report.json as a JSON object with total_requests, unique_ips, and top_path."
+verification_explanation = "The verifier independently recomputes each required value from /app/access.log, loads /app/report.json as JSON, checks the exact required schema, checks the required primitive types, compares each reported value to the recomputed expected value, writes /logs/verifier/reward.txt, and emits /logs/verifier/ctrf.json through pytest-json-ctrf."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = false
+mcp_servers = []
